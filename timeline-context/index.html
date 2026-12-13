@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Línia de temps · Història, societat i art</title>
+<style>
+:root{--paper:#f3efe7;--ink:#191817;--muted:#77716a;--purple:#5b4a78;--blue:#46677b;--ochre:#a66a36;--red:#984b43}
+*{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+header{padding:34px 5vw 20px;border-bottom:1px solid #0002}.kicker{font:700 11px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--purple);margin-bottom:13px}
+h1{font-size:clamp(34px,5vw,68px);font-weight:400;letter-spacing:-.045em;line-height:.98;margin:0 0 12px}header p{font:15px/1.45 Arial,sans-serif;color:#625d57;max-width:950px;margin:0}
+.legend{display:flex;gap:24px;flex-wrap:wrap;padding:16px 5vw 5px;font:11px Arial,sans-serif;color:#625d57}.legend span{display:flex;align-items:center;gap:8px}.swatch{width:22px;height:4px;border-radius:4px;display:inline-block}
+main{padding:12px 0 40px}.hint{padding:0 5vw 14px;font:12px Arial,sans-serif;color:#77716a}
+.scroller{overflow-x:auto;overflow-y:hidden;padding:0 5vw 22px;scrollbar-color:#aaa195 #e6e0d6}
+.canvas{width:2600px;position:relative;padding-top:28px}
+.axis{height:35px;position:relative;margin-left:185px;border-bottom:1px solid #aaa197;font:12px Arial,sans-serif;color:#77716a}
+.axis span{position:absolute;bottom:8px;transform:translateX(-50%);font-weight:700}
+.lane{display:grid;grid-template-columns:185px 1fr;min-height:215px;border-bottom:1px solid #0002;position:relative}
+.lane-label{padding:28px 18px 0 0;font:700 12px/1.3 Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase;display:flex;flex-direction:column;gap:9px}
+.lane-label em{font:italic 13px Georgia,serif;letter-spacing:0;text-transform:none;color:#77716a}
+.track{position:relative;height:215px}
+.track:before{content:"";position:absolute;left:0;right:0;top:107px;height:4px;background:var(--lane);border-radius:5px}
+.track:after{content:"";position:absolute;right:-1px;top:100px;border-left:13px solid var(--lane);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.event{position:absolute;width:136px;transform:translateX(-50%);text-align:center;font-family:Arial,sans-serif;z-index:2;appearance:none;border:0;background:transparent;color:inherit;padding:0;cursor:pointer}
+.event:after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--lane);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--lane);position:absolute;left:calc(50% - 6px)}
+.event.up{top:32px;padding-bottom:0}.event.up:after{top:63px}
+.event.down{top:126px}.event.down:after{top:-25px}
+.event .date{display:block;font-size:12px;font-weight:800;color:var(--lane);margin-bottom:4px}
+.event strong{display:block;font-size:12px;line-height:1.16;font-weight:700}.event:hover strong,.event:focus-visible strong{text-decoration:underline;text-underline-offset:3px}.event:focus-visible{outline:2px solid var(--lane);outline-offset:3px;border-radius:4px}
+.event p{font-size:10px;line-height:1.25;color:#625d57;margin:4px 0 0}
+.history{--lane:var(--blue)}.society{--lane:var(--ochre)}.art{--lane:var(--purple)}
+.lane-label .bar{width:34px;height:4px;background:var(--lane);border-radius:4px}
+.periods{position:absolute;left:185px;right:0;bottom:10px;height:23px;display:flex;gap:2px;opacity:.8}
+.periods span{display:flex;align-items:center;justify-content:center;background:#d6cec3;color:#4f4943;font:700 9px Arial,sans-serif;letter-spacing:.08em;border-radius:2px}
+.footer{padding:12px 5vw 28px;font:11px/1.5 Arial,sans-serif;color:#77716a;max-width:1400px}
+@media(max-width:700px){header{padding:25px 20px 16px}.legend,.hint{padding-left:20px;padding-right:20px}.scroller{padding-left:20px;padding-right:20px}}
+@media print{@page{size:A3 landscape;margin:8mm}header{padding:8px 0 12px}h1{font-size:32px}.legend,.hint{padding-left:0}.scroller{overflow:visible;padding:0}.canvas{width:100%;padding-top:10px}.axis,.lane{grid-template-columns:130px 1fr}.axis{margin-left:130px}.lane-label{font-size:9px}.track{height:170px}.lane{min-height:170px}.track:before{top:85px}.track:after{top:78px}.event{width:95px}.event.up{top:20px}.event.up:after{top:50px}.event.down{top:99px}.event.down:after{top:-20px}.event strong{font-size:8px}.event p{font-size:7px}.event .date{font-size:8px}.periods{left:130px}}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,18,24,.58);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal-backdrop.open{display:flex}
+.modal{width:min(520px,100%);background:#f8f5ef;color:var(--ink);padding:28px 30px 26px;border-radius:8px;box-shadow:0 18px 70px #0005;position:relative;border-top:5px solid var(--modal-accent,var(--purple))}
+.modal-date{font:700 11px Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--modal-accent,var(--purple));margin:0 0 9px}
+.modal h2{font-size:clamp(23px,3vw,32px);font-weight:400;line-height:1.1;margin:0 35px 13px 0}
+.modal p{font:15px/1.55 Arial,sans-serif;color:#625d57;margin:0}
+.modal-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border:0;border-radius:50%;background:#e8e2d9;color:#292522;font-size:22px;cursor:pointer}
+@media(max-height:700px){.lane{min-height:190px}.track{height:190px}.track:before{top:95px}.track:after{top:88px}.event.up:after{top:53px}.event.down{top:114px}}
+</style></head>
+<body>
+<header><div class="kicker">Fonaments Artístics · Cronologia general</div><h1>De les revolucions a la <span style="color:var(--purple)">cultura global</span></h1><p>Tres línies de temps contínues i paral·leles. Una mateixa escala cronològica permet veure què passa alhora en la història, la societat i les pràctiques artístiques.</p></header>
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>Història</span><span><i class="swatch" style="background:var(--ochre)"></i>Societat i cultura</span><span><i class="swatch" style="background:var(--purple)"></i>Moviments artístics</span></div>
+<div class="hint">Desplaça't horitzontalment per recórrer la cronologia · Clica cada fita per obrir-ne l’explicació.</div>
+<main><div class="scroller"><div class="canvas">
+<div class="axis"><span style="left:0.00%">1780</span><span style="left:8.13%">1800</span><span style="left:16.26%">1820</span><span style="left:24.39%">1840</span><span style="left:32.52%">1860</span><span style="left:40.65%">1880</span><span style="left:48.78%">1900</span><span style="left:56.91%">1920</span><span style="left:65.04%">1940</span><span style="left:73.17%">1960</span><span style="left:81.30%">1980</span><span style="left:89.43%">2000</span><span style="left:97.56%">2020</span><span style="left:100.00%">2026</span></div>
+<section class="lane history"><div class="lane-label"><i class="bar"></i>Història<em>Revolucions, guerres i canvis polítics</em></div><div class="track"><button type="button" class="event up" style="left:4%" data-date="1789" data-title="Revolució Francesa" data-explanation="Fi de l’Antic Règim; sobirania nacional i ciutadania."><span class="date">1789</span><strong>Revolució Francesa</strong></button>
+<button type="button" class="event down" style="left:8%" data-date="1799" data-title="Cop d’estat de Napoleó" data-explanation="Comença el Consolat a França."><span class="date">1799</span><strong>Cop d’estat de Napoleó</strong></button>
+<button type="button" class="event up" style="left:12%" data-date="1808" data-title="Guerra del Francès" data-explanation="Invasió napoleònica i resistència a la península Ibèrica."><span class="date">1808</span><strong>Guerra del Francès</strong></button>
+<button type="button" class="event down" style="left:15%" data-date="1815" data-title="Congrés de Viena" data-explanation="Restauració de les monarquies i nou equilibri europeu."><span class="date">1815</span><strong>Congrés de Viena</strong></button>
+<button type="button" class="event up" style="left:20%" data-date="1830" data-title="Revolucions liberals" data-explanation="Onades revolucionàries a Europa."><span class="date">1830</span><strong>Revolucions liberals</strong></button>
+<button type="button" class="event down" style="left:27%" data-date="1848" data-title="Revolucions de 1848" data-explanation="Reivindicacions liberals, nacionals i socials."><span class="date">1848</span><strong>Revolucions de 1848</strong></button>
+<button type="button" class="event up" style="left:34%" data-date="1861–71" data-title="Unificacions" data-explanation="Unificació d’Itàlia i d’Alemanya."><span class="date">1861–71</span><strong>Unificacions</strong></button>
+<button type="button" class="event down" style="left:55%" data-date="1914–18" data-title="Primera Guerra Mundial" data-explanation="Conflicte global i crisi dels imperis europeus."><span class="date">1914–18</span><strong>Primera Guerra Mundial</strong></button>
+<button type="button" class="event up" style="left:56%" data-date="1917" data-title="Revolució Russa" data-explanation="Caiguda del tsarisme i inici de l’estat soviètic."><span class="date">1917</span><strong>Revolució Russa</strong></button>
+<button type="button" class="event down" style="left:61%" data-date="1929" data-title="Crac del 29" data-explanation="Gran Depressió i crisi del capitalisme liberal."><span class="date">1929</span><strong>Crac del 29</strong></button>
+<button type="button" class="event up" style="left:64%" data-date="1936–39" data-title="Guerra Civil Espanyola" data-explanation="Cop militar, guerra i dictadura franquista."><span class="date">1936–39</span><strong>Guerra Civil Espanyola</strong></button>
+<button type="button" class="event down" style="left:66%" data-date="1939–45" data-title="Segona Guerra Mundial" data-explanation="Guerra global i Holocaust."><span class="date">1939–45</span><strong>Segona Guerra Mundial</strong></button>
+<button type="button" class="event up" style="left:69%" data-date="1945" data-title="ONU i postguerra" data-explanation="Nou ordre internacional i inici de la Guerra Freda."><span class="date">1945</span><strong>ONU i postguerra</strong></button>
+<button type="button" class="event down" style="left:75%" data-date="1961" data-title="Mur de Berlín" data-explanation="Símbol de la divisió d’Europa."><span class="date">1961</span><strong>Mur de Berlín</strong></button>
+<button type="button" class="event up" style="left:86%" data-date="1989" data-title="Caiguda del mur" data-explanation="Fi dels règims comunistes de l’Europa de l’Est."><span class="date">1989</span><strong>Caiguda del mur</strong></button>
+<button type="button" class="event down" style="left:87%" data-date="1991" data-title="Dissolució de l’URSS" data-explanation="Final de la Guerra Freda."><span class="date">1991</span><strong>Dissolució de l’URSS</strong></button>
+<button type="button" class="event up" style="left:91%" data-date="2001" data-title="11-S" data-explanation="Canvi de paradigma geopolític i inici de la guerra contra el terror."><span class="date">2001</span><strong>11-S</strong></button>
+<button type="button" class="event down" style="left:94%" data-date="2008" data-title="Crisi financera" data-explanation="Gran recessió global."><span class="date">2008</span><strong>Crisi financera</strong></button>
+<button type="button" class="event up" style="left:98%" data-date="2020" data-title="Pandèmia de la COVID-19" data-explanation="Crisi sanitària global i confinaments."><span class="date">2020</span><strong>Pandèmia de la COVID-19</strong></button></div></section>
+<section class="lane society"><div class="lane-label"><i class="bar"></i>Societat i cultura<em>Transformacions socials i tecnològiques</em></div><div class="track"><button type="button" class="event down" style="left:2%" data-date="c. 1780" data-title="Primera industrialització" data-explanation="Mecanització, fàbriques i creixement de les ciutats."><span class="date">c. 1780</span><strong>Primera industrialització</strong></button>
+<button type="button" class="event up" style="left:21%" data-date="1830–50" data-title="Moviment obrer" data-explanation="Associacionisme, sindicalisme i reivindicació de drets laborals."><span class="date">1830–50</span><strong>Moviment obrer</strong></button>
+<button type="button" class="event down" style="left:27%" data-date="1848" data-title="Manifest comunista" data-explanation="Difusió del socialisme i del moviment obrer organitzat."><span class="date">1848</span><strong>Manifest comunista</strong></button>
+<button type="button" class="event up" style="left:35%" data-date="1860–90" data-title="Expansió del sufragisme" data-explanation="Organització de les reivindicacions pel vot femení."><span class="date">1860–90</span><strong>Expansió del sufragisme</strong></button>
+<button type="button" class="event down" style="left:47%" data-date="1880–1914" data-title="Segona industrialització" data-explanation="Electricitat, acer, química i noves formes de consum."><span class="date">1880–1914</span><strong>Segona industrialització</strong></button>
+<button type="button" class="event up" style="left:55%" data-date="1910–20" data-title="Dones i canvi social" data-explanation="Transformacions en el treball i en la vida pública, accelerades per la guerra."><span class="date">1910–20</span><strong>Dones i canvi social</strong></button>
+<button type="button" class="event down" style="left:70%" data-date="1945–60" data-title="Estat del benestar" data-explanation="Expansió de drets socials i serveis públics a Europa occidental."><span class="date">1945–60</span><strong>Estat del benestar</strong></button>
+<button type="button" class="event up" style="left:73%" data-date="1950–70" data-title="Descolonització" data-explanation="Independències a Àsia i Àfrica; nous moviments anticolonials."><span class="date">1950–70</span><strong>Descolonització</strong></button>
+<button type="button" class="event down" style="left:78%" data-date="1968" data-title="Maig del 68" data-explanation="Protestes estudiantils, obreres i contraculturals."><span class="date">1968</span><strong>Maig del 68</strong></button>
+<button type="button" class="event up" style="left:83%" data-date="1975–90" data-title="Feminismes i drets civils" data-explanation="Nous moviments per la igualtat i l’alliberament."><span class="date">1975–90</span><strong>Feminismes i drets civils</strong></button>
+<button type="button" class="event down" style="left:88%" data-date="1990s" data-title="Globalització" data-explanation="Interdependència econòmica, migracions i cultura global."><span class="date">1990s</span><strong>Globalització</strong></button>
+<button type="button" class="event up" style="left:89%" data-date="1991–2000" data-title="Internet s’estén" data-explanation="La xarxa transforma la comunicació i l’accés a la informació."><span class="date">1991–2000</span><strong>Internet s’estén</strong></button>
+<button type="button" class="event down" style="left:94%" data-date="2008–" data-title="Xarxes socials" data-explanation="Nous espais de participació, identitat i circulació d’imatges."><span class="date">2008–</span><strong>Xarxes socials</strong></button>
+<button type="button" class="event up" style="left:96%" data-date="2010–" data-title="Emergència climàtica" data-explanation="Creix la mobilització pel clima i la sostenibilitat."><span class="date">2010–</span><strong>Emergència climàtica</strong></button>
+<button type="button" class="event down" style="left:99%" data-date="2020–" data-title="Cultura digital i IA" data-explanation="Automatització, plataformes i intel·ligència artificial generativa."><span class="date">2020–</span><strong>Cultura digital i IA</strong></button></div></section>
+<section class="lane art"><div class="lane-label"><i class="bar"></i>Moviments artístics<em>Estils, ruptures i noves pràctiques</em></div><div class="track"><button type="button" class="event up" style="left:3%" data-date="1780–1820" data-title="Neoclassicisme" data-explanation="Retorn a l’antiguitat, raó, ordre i idealització."><span class="date">1780–1820</span><strong>Neoclassicisme</strong></button>
+<button type="button" class="event down" style="left:13%" data-date="1800–50" data-title="Romanticisme" data-explanation="Subjectivitat, emoció, natura i llibertat."><span class="date">1800–50</span><strong>Romanticisme</strong></button>
+<button type="button" class="event up" style="left:27%" data-date="1840–80" data-title="Realisme" data-explanation="Vida quotidiana, treball i crítica social."><span class="date">1840–80</span><strong>Realisme</strong></button>
+<button type="button" class="event down" style="left:37%" data-date="1860–90" data-title="Impressionisme" data-explanation="Llum, color, instant i pintura a l’aire lliure."><span class="date">1860–90</span><strong>Impressionisme</strong></button>
+<button type="button" class="event up" style="left:45%" data-date="1880–1905" data-title="Postimpressionisme" data-explanation="Recerca expressiva, estructura i color subjectiu."><span class="date">1880–1905</span><strong>Postimpressionisme</strong></button>
+<button type="button" class="event down" style="left:49%" data-date="1890–1910" data-title="Modernisme / Art Nouveau" data-explanation="Línia orgànica, arts aplicades i integració de les arts."><span class="date">1890–1910</span><strong>Modernisme / Art Nouveau</strong></button>
+<button type="button" class="event up" style="left:53%" data-date="1905–14" data-title="Primeres avantguardes" data-explanation="Fauvisme, expressionisme, cubisme i futurisme."><span class="date">1905–14</span><strong>Primeres avantguardes</strong></button>
+<button type="button" class="event down" style="left:57%" data-date="1916–24" data-title="Dadaisme i constructivisme" data-explanation="Experimentació, antiart i noves formes visuals."><span class="date">1916–24</span><strong>Dadaisme i constructivisme</strong></button>
+<button type="button" class="event up" style="left:62%" data-date="1920–40" data-title="Surrealisme" data-explanation="Inconscient, somni i automatismes."><span class="date">1920–40</span><strong>Surrealisme</strong></button>
+<button type="button" class="event down" style="left:72%" data-date="1945–60" data-title="Expressionisme abstracte" data-explanation="Abstracció gestual i camps de color."><span class="date">1945–60</span><strong>Expressionisme abstracte</strong></button>
+<button type="button" class="event up" style="left:76%" data-date="1950–70" data-title="Pop Art i Nou Realisme" data-explanation="Imatges de masses, consum i cultura popular."><span class="date">1950–70</span><strong>Pop Art i Nou Realisme</strong></button>
+<button type="button" class="event down" style="left:81%" data-date="1960–80" data-title="Minimalisme i conceptual" data-explanation="Idea, sistema, procés i reducció formal."><span class="date">1960–80</span><strong>Minimalisme i conceptual</strong></button>
+<button type="button" class="event up" style="left:84%" data-date="1960–90" data-title="Performance i land art" data-explanation="Cos, acció, temps i territori com a materials artístics."><span class="date">1960–90</span><strong>Performance i land art</strong></button>
+<button type="button" class="event down" style="left:89%" data-date="1980–2000" data-title="Postmodernitat" data-explanation="Apropiació, citació, pluralitat i crítica dels relats únics."><span class="date">1980–2000</span><strong>Postmodernitat</strong></button>
+<button type="button" class="event up" style="left:94%" data-date="1990–2010" data-title="Art relacional i global" data-explanation="Participació, identitats i circuits artístics internacionals."><span class="date">1990–2010</span><strong>Art relacional i global</strong></button>
+<button type="button" class="event down" style="left:99%" data-date="2010–avui" data-title="Art digital i postinternet" data-explanation="Xarxes, dades, realitat virtual i IA com a eines i temes."><span class="date">2010–avui</span><strong>Art digital i postinternet</strong></button></div></section>
+</div></div></main>
+<div class="footer">Cronologia sintètica i selectiva, centrada sobretot en Europa i el món occidental, amb fites globals i referències a Espanya. Les dates dels moviments són orientatives: els estils se superposen i evolucionen de manera desigual segons els territoris. Per obtenir una còpia en paper, imprimeix en orientació horitzontal i desa com a PDF.</div>
+
+<div class="modal-backdrop" id="event-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Tanca">×</button>
+    <div class="modal-date" id="modal-date"></div>
+    <h2 id="modal-title"></h2>
+    <p id="modal-explanation"></p>
+  </div>
+</div>
+<script>
+(function(){
+ const modal=document.getElementById('event-modal');
+ const close=document.getElementById('modal-close');
+ const title=document.getElementById('modal-title');
+ const date=document.getElementById('modal-date');
+ const explanation=document.getElementById('modal-explanation');
+ const colors={history:'#46677b',society:'#a66a36',art:'#5b4a78'};
+ document.querySelectorAll('.event').forEach(item=>{
+   item.addEventListener('click',()=>{
+     const lane=item.closest('.lane');
+     const key=lane.classList.contains('history')?'history':lane.classList.contains('society')?'society':'art';
+     date.textContent=item.dataset.date;
+     title.textContent=item.dataset.title;
+     explanation.textContent=item.dataset.explanation;
+     modal.querySelector('.modal').style.setProperty('--modal-accent',colors[key]);
+     modal.classList.add('open');
+     close.focus();
+   });
+ });
+ function hide(){modal.classList.remove('open')}
+ close.addEventListener('click',hide);
+ modal.addEventListener('click',e=>{if(e.target===modal)hide()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+})();
+</script>
+</body></html>
